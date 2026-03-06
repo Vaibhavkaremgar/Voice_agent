@@ -1,0 +1,20 @@
+port: 7880
+rtc:
+  udp_port: 7882
+  tcp_port: 7881
+  use_external_ip: false
+
+keys:
+  devkey: ${LIVEKIT_API_SECRET}
+
+redis:
+  address: redis:6379
+
+logging:
+  level: info
+
+# Webhook configuration to notify bot manager
+webhook:
+  urls:
+    - http://host.docker.internal:5001/webhook/livekit
+  api_key: devkey

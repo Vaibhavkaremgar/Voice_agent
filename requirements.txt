@@ -1,0 +1,24 @@
+# AI Interview System - Python Requirements
+
+# Flask and Web Framework
+flask==3.0.0
+flask-cors==4.0.0
+
+# LiveKit SDK
+livekit==0.11.0
+livekit-api==0.5.0
+
+# HTTP Requests
+requests==2.31.0
+
+# Audio Processing
+numpy
+
+# Database (included in Python standard library)
+# sqlite3 - built-in
+
+# Optional: If you want async support
+aiohttp==3.9.1
+
+# Note: Sarvam AI STT/TTS via REST API (no additional packages needed)
+# Removed: riva.client, grpc dependencies

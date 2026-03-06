@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Slot Booking</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8e2dc;
+      --primary: #1e7f5c;
+      --primary-strong: #166548;
+      --danger-bg: #fee2e2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-border: #bbf7d0;
+      --ok-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, #e8f8f1 0%, var(--bg) 38%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .title {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      color: #111827;
+      font-size: 15px;
+    }
+
+    .meta strong {
+      color: #0f172a;
+      display: inline-block;
+      min-width: 64px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .toolbar button {
+      width: auto;
+      padding: 10px 14px;
+      font-size: 14px;
+      background: #f1f5f9;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+    }
+
+    .toolbar button:hover:not(:disabled) {
+      background: #e2e8f0;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .slot-groups {
+      display: grid;
+      gap: 14px;
+    }
+
+    .day-group {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfdfc;
+    }
+
+    .day-label {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 10px;
+    }
+
+    .slot-card {
+      border: 1px solid #d1ddd5;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      background: #ffffff;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .slot-card:hover {
+      transform: translateY(-1px);
+      border-color: #8dc9ac;
+    }
+
+    .slot-card.selected {
+      background: #1e7f5c;
+      color: #ffffff;
+      border-color: #1e7f5c;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 0;
+    }
+
+    .selection {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 1px dashed #9acfb7;
+      border-radius: 10px;
+      background: #f2fbf7;
+      color: #065f46;
+      font-weight: 600;
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(30, 127, 92, 0.25);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background: #9ca3af;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .message {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: none;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .message.error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .meeting-link {
+      margin-top: 10px;
+      border: 1px solid #9acfb7;
+      border-radius: 10px;
+      padding: 10px;
+      background: #ffffff;
+      word-break: break-word;
+      font-size: 13px;
+    }
+
+    .meeting-link a {
+      color: #166548;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <h1 class="title">Schedule Your AI Interview</h1>
+      <p class="subtitle">Choose any available slot in the next 3 days.</p>
+      <div class="meta">
+        <div><strong>Name:</strong> <span id="candidateName">{{ name }}</span></div>
+        <div><strong>Email:</strong> <span id="candidateEmail">{{ email }}</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="bookingSection">
+      <div class="toolbar">
+        <h2>Available Slots</h2>
+        <button id="refreshButton" type="button">Refresh Slots</button>
+      </div>
+
+      <div id="slotsContainer" class="status">Loading available slots...</div>
+      <div id="selectionSummary" class="selection"></div>
+
+      <button id="bookButton" type="button" disabled>Book Selected Slot</button>
+
+      <div id="successMessage" class="message success">
+        <strong>Booking confirmed.</strong>
+        <div id="bookingDetails"></div>
+        <div class="meeting-link">
+          <div>Meeting Link:</div>
+          <a id="meetingLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+
+      <div id="errorMessage" class="message error"></div>
+    </section>
+  </main>
+
+  <script>
+    const candidateEmail = {{ email|tojson }};
+    const candidateName = {{ name|tojson }};
+    const resumeText = {{ resume|tojson }};
+    const jdText = {{ jd|tojson }};
+    const openersText = {{ openers|tojson }};
+
+    let selectedSlot = null;
+    let slotsCache = [];
+
+    const slotsContainer = document.getElementById("slotsContainer");
+    const bookButton = document.getElementById("bookButton");
+    const refreshButton = document.getElementById("refreshButton");
+    const selectionSummary = document.getElementById("selectionSummary");
+    const successMessage = document.getElementById("successMessage");
+    const errorMessage = document.getElementById("errorMessage");
+
+    function formatDayLabel(dateStr) {
+      const date = new Date(`${dateStr}T00:00:00`);
+      return date.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      });
+    }
+
+    function formatTimeLabel(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    }
+
+    function clearMessages() {
+      errorMessage.classList.remove("show");
+      errorMessage.textContent = "";
+    }
+
+    function showError(message) {
+      successMessage.classList.remove("show");
+      errorMessage.textContent = message;
+      errorMessage.classList.add("show");
+    }
+
+    function groupSlotsByDate(slots) {
+      const groups = {};
+      slots.forEach((slot) => {
+        if (!groups[slot.slot_date]) groups[slot.slot_date] = [];
+        groups[slot.slot_date].push(slot);
+      });
+      return groups;
+    }
+
+    function updateSelection(slot) {
+      selectedSlot = slot;
+      document.querySelectorAll(".slot-card").forEach((card) => {
+        card.classList.remove("selected");
+      });
+      const target = document.querySelector(`[data-slot-id="${slot.slot_id}"]`);
+      if (target) target.classList.add("selected");
+
+      selectionSummary.style.display = "block";
+      selectionSummary.textContent =
+        `Selected: ${formatDayLabel(slot.slot_date)} at ${formatTimeLabel(slot.slot_time)}`;
+
+      bookButton.disabled = false;
+      bookButton.textContent = `Book ${formatTimeLabel(slot.slot_time)} Slot`;
+    }
+
+    function renderSlots(slots) {
+      if (!slots.length) {
+        slotsContainer.className = "status";
+        slotsContainer.textContent = "No slots available right now. Please refresh in a while.";
+        selectionSummary.style.display = "none";
+        bookButton.disabled = true;
+        bookButton.textContent = "Book Selected Slot";
+        return;
+      }
+
+      const grouped = groupSlotsByDate(slots);
+      const sortedDates = Object.keys(grouped).sort();
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "slot-groups";
+
+      sortedDates.forEach((date) => {
+        const group = document.createElement("section");
+        group.className = "day-group";
+
+        const label = document.createElement("div");
+        label.className = "day-label";
+        label.textContent = formatDayLabel(date);
+        group.appendChild(label);
+
+        const grid = document.createElement("div");
+        grid.className = "slots-grid";
+
+        grouped[date].forEach((slot) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "slot-card";
+          card.dataset.slotId = String(slot.slot_id);
+          card.textContent = formatTimeLabel(slot.slot_time);
+          card.addEventListener("click", () => updateSelection(slot));
+          grid.appendChild(card);
+        });
+
+        group.appendChild(grid);
+        wrapper.appendChild(group);
+      });
+
+      slotsContainer.className = "";
+      slotsContainer.innerHTML = "";
+      slotsContainer.appendChild(wrapper);
+    }
+
+    async function loadSlots() {
+      clearMessages();
+      slotsContainer.className = "status";
+      slotsContainer.textContent = "Loading available slots...";
+      refreshButton.disabled = true;
+
+      try {
+        const response = await fetch("/api/available-slots");
+        const data = await response.json();
+        if (!data.success) throw new Error(data.error || "Failed to load slots");
+        slotsCache = Array.isArray(data.slots) ? data.slots : [];
+        renderSlots(slotsCache);
+      } catch (error) {
+        console.error("Error loading slots:", error);
+        slotsContainer.className = "status";
+        slotsContainer.textContent = "Could not load slots. Please refresh.";
+        showError("Failed to load slots. Please try again.");
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    async function bookSlot() {
+      if (!selectedSlot) return;
+
+      clearMessages();
+      bookButton.disabled = true;
+      refreshButton.disabled = true;
+      bookButton.textContent = "Booking...";
+
+      try {
+        const response = await fetch("/api/book-slot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slot_id: selectedSlot.slot_id,
+            email: candidateEmail,
+            name: candidateName,
+            resume: resumeText,
+            jd: jdText,
+            openers: openersText,
+          }),
+        });
+
+        const data = await response.json();
+        if (!data.success) throw new Error(data.error || "Booking failed");
+
+        const meetingUrl = data.meeting_link;
+        document.getElementById("bookingDetails").innerHTML =
+          `Your interview is scheduled for <strong>${formatDayLabel(data.slot_date)}</strong> at <strong>${formatTimeLabel(data.slot_time)}</strong>.`;
+        const link = document.getElementById("meetingLink");
+        link.href = meetingUrl;
+        link.textContent = meetingUrl;
+
+        successMessage.classList.add("show");
+        slotsContainer.style.display = "none";
+        selectionSummary.style.display = "none";
+        bookButton.style.display = "none";
+        refreshButton.style.display = "none";
+      } catch (error) {
+        console.error("Error booking slot:", error);
+        showError(error.message || "Booking failed. Please try another slot.");
+        bookButton.disabled = false;
+        refreshButton.disabled = false;
+        bookButton.textContent = selectedSlot
+          ? `Book ${formatTimeLabel(selectedSlot.slot_time)} Slot`
+          : "Book Selected Slot";
+        await loadSlots();
+      }
+    }
+
+    refreshButton.addEventListener("click", loadSlots);
+    bookButton.addEventListener("click", bookSlot);
+    window.addEventListener("load", loadSlots);
+  </script>
+</body>
+</html>

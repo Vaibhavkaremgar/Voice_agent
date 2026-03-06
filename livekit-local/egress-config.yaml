@@ -1,0 +1,13 @@
+log_level: info
+api_key: devkey
+api_secret: devsecret_123456789012345678901234567890
+ws_url: ws://livekit:7880
+
+# Redis configuration
+redis:
+  address: redis:6379
+
+# File output settings
+file_output:
+  local: true
+  output_directory: /recordings

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+venv311/
+*.egg-info/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log

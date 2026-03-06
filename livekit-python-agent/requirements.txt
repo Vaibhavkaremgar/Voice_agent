@@ -1,0 +1,5 @@
+ollama
+groq
+google-generativeai
+asyncio
+# Add your other dependencies here

@@ -1,0 +1,80 @@
+# Python
+
+# Large files
+*.zip
+recordings/
+sessions/
+livekit-local/recordings/
+
+# Python virtual environments
+venv/
+venv311/
+env/
+ENV/
+
+# Node modules
+node_modules/
+.next/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+venv311/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+.next/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment Variables (CRITICAL - NEVER COMMIT!)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+*.env
+
+# API Keys and Secrets
+**/secrets/
+**/*secret*
+**/*key*.txt
+**/*token*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Recordings (optional - uncomment if you don't want to commit recordings)
+# recordings/*.wav
+# recordings/*.webm
+
+# Sessions (optional - uncomment if you don't want to commit session data)
+# sessions/*.json
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp

@@ -1,0 +1,34 @@
+services:
+  livekit:
+    image: livekit/livekit-server:v1.9.11
+    command: --config /livekit.yaml --bind 0.0.0.0
+    volumes:
+      - ./livekit.yaml:/livekit.yaml
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  livekit-egress:
+    image: livekit/egress:latest
+    environment:
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=devsecret_123456789012345678901234567890
+      - EGRESS_CONFIG_FILE=/config/egress.yaml
+    depends_on:
+      - redis
+      - livekit
+    volumes:
+      - ./recordings:/recordings
+      - ./egress-config.yaml:/config/egress.yaml
+    ports:
+      - "9090:9090"
+    restart: unless-stopped

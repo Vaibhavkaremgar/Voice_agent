@@ -1,0 +1,9 @@
+services:
+  livekit:
+    image: livekit/livekit-server:v1.6
+    container_name: livekit
+    command: --dev
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "60000-60050:60000-60050/udp"
